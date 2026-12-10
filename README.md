@@ -1,6 +1,6 @@
 # ARK Gestión Veterinaria
 
-Plugin para Codex de escritorio con servidor MCP local y skills de clínica, almacén, compras y configuración inicial. Versión del plugin 0.5.1 (skills; MCP sin cambios).
+Plugin para Codex de escritorio con servidor MCP local y skills de clínica, almacén, compras y configuración inicial. Versión del plugin 0.5.2 (skills; MCP sin cambios).
 
 ## Instalar
 
@@ -62,3 +62,7 @@ La skill **Precios proveedores** (`$precios-proveedores`) revisa PDF, imágenes 
 **Flujo:** revisar → mostrar tabla anterior/propuesto → esperar confirmación explícita → aplicar solo lo aprobado → verificar lo guardado. Una confirmación cubre la tanda presentada; los cambios materiales requieren nueva revisión de lo afectado. No se rellenan ni guardan campos antes de confirmar.
 
 El MCP actual no incorpora edición de artículos existentes. Si hay navegador accesible con ARK en el mismo centro y permisos adecuados, la skill puede aplicar allí los cambios tras confirmarlos y contrastar el resultado con el MCP. Si no hay vía de edición, entrega la propuesta pendiente sin afirmar que está aplicada. No se crean compras ni entradas de stock para simular una edición de precios. No se incluyen datos reales ni credenciales en esta mejora.
+
+## Skills de catálogo
+
+Alta de productos y revisión de las tres tarifas: consultar, preparar, confirmar y verificar. El paquete local incluye las skills; no requiere recompilar el servidor para esta actualización. Este repositorio es la fuente común de las dos skills de catálogo.
