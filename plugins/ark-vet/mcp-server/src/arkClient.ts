@@ -63,7 +63,7 @@ export class ArkClient {
         username: this.cfg.username,
         password: this.cfg.password,
       }),
-    });
+    }, 1);
     if (!res.ok) {
       const body = await res.text();
       throw new ArkError(
@@ -113,7 +113,7 @@ export class ArkClient {
   private async raw(
     method: string,
     path: string,
-    opts: { query?: Query; body?: unknown } = {},
+    opts: { query?: Query; body?: unknown; readOnly?: boolean } = {},
     retry = true,
   ): Promise<unknown> {
     await this.ensureAuth();
@@ -126,7 +126,7 @@ export class ArkClient {
       method,
       headers,
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-    });
+    }, opts.readOnly ? 3 : 1);
 
     if (res.status === 401 && retry) {
       this.accessToken = null;
@@ -154,11 +154,11 @@ export class ArkClient {
   }
 
   get(path: string, query?: Query): Promise<unknown> {
-    return this.raw("GET", path, { query });
+    return this.raw("GET", path, { query, readOnly: true });
   }
 
   putSearch(path: string, body: unknown, query?: Query): Promise<unknown> {
-    return this.raw("PUT", path, { body, query });
+    return this.raw("PUT", path, { body, query, readOnly: true });
   }
 
   post(path: string, body: unknown, query?: Query): Promise<unknown> {
