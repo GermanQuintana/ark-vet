@@ -8,6 +8,8 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { ArkClient, ArkError } from "./arkClient.js";
 import { construirCompra, type EntradaCompra } from "./compra.js";
+import { registerCatalogoTools } from "./catalogoTools.js";
+import { registerCatalogoWriteTools, CATALOGO_WRITE_TOOLS } from "./catalogoWrite.js";
 
 // Prioridad de configuración: ARK_CONFIG_FILE explícito, archivo por usuario
 // (%APPDATA%\mcp-ark\.env en Windows) y, por compatibilidad, mcp-server/.env.
@@ -155,6 +157,7 @@ const server = new McpServer(
 );
 
 const WRITE_TOOLS = new Set([
+  ...CATALOGO_WRITE_TOOLS,
   "ark_enviar_recordatorios_email",
   "ark_crear_pedido",
   "ark_emitir_pedido",
@@ -1744,6 +1747,11 @@ server.registerTool(
     }
   },
 );
+
+// Las escrituras de catálogo siguen deshabilitadas hasta validar el contrato ARK.
+registerCatalogoTools(server, client);
+if (process.env.ARK_ENABLE_CATALOG_WRITES === 'true')
+  registerCatalogoWriteTools(server, client, { tenant: requireEnv('ARK_TENANT'), username: requireEnv('ARK_USERNAME') });
 
 async function main() {
   const transport = new StdioServerTransport();
