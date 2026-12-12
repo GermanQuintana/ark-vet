@@ -6,6 +6,8 @@ import { parseEnv } from "node:util";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import { registerCatalogoTools } from "./catalogoTools.js";
+import { registerCatalogoWriteTools, CATALOGO_WRITE_TOOLS } from "./catalogoWrite.js";
 import { ArkClient, ArkError } from "./arkClient.js";
 import { construirCompra, type EntradaCompra } from "./compra.js";
 
@@ -28,6 +30,8 @@ const arkEnvKeys = [
   "ARK_PASSWORD",
   "ARK_TERMINAL_ID",
   "ARK_EMPLEADO_ID",
+  "ARK_ENABLE_CATALOG_WRITES",
+  "ARK_CATALOG_ALLOWED_TENANTS",
 ] as const;
 type ArkEnvKey = (typeof arkEnvKeys)[number];
 type ArkEnv = Partial<Record<ArkEnvKey, string>>;
@@ -155,6 +159,7 @@ const server = new McpServer(
 );
 
 const WRITE_TOOLS = new Set([
+  ...CATALOGO_WRITE_TOOLS.filter(name => name !== "ark_referencias_catalogo"),
   "ark_enviar_recordatorios_email",
   "ark_crear_pedido",
   "ark_emitir_pedido",
@@ -241,7 +246,7 @@ function preview(method: string, path: string, query: unknown, body: unknown): T
 function fail(err: unknown): ToolResult {
   const msg =
     err instanceof ArkError
-      ? `Error ARK (${err.status}): ${err.message}\n${JSON.stringify(err.body ?? "", null, 2)}`
+      ? `Error ARK (${err.status}): ${err.message}`
       : `Error: ${(err as Error)?.message ?? String(err)}`;
   return { content: [{ type: "text", text: msg }], isError: true };
 }
@@ -1744,6 +1749,13 @@ server.registerTool(
     }
   },
 );
+
+// Catalogue writes require explicit local opt-in and exact tenant allowlist.
+registerCatalogoTools(server, client);
+const allowedTenants = (process.env.ARK_CATALOG_ALLOWED_TENANTS ?? "").split(",").map(s => s.trim()).filter(Boolean);
+if (process.env.ARK_ENABLE_CATALOG_WRITES === "true" && allowedTenants.includes(requireEnv("ARK_TENANT"))) {
+  registerCatalogoWriteTools(server, client, { tenant: requireEnv("ARK_TENANT"), username: requireEnv("ARK_USERNAME") });
+}
 
 async function main() {
   const transport = new StdioServerTransport();
