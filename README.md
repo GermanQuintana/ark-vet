@@ -61,7 +61,7 @@ La skill **Precios proveedores** (`$precios-proveedores`) revisa PDF, imágenes 
 
 **Flujo:** revisar → mostrar tabla anterior/propuesto → esperar confirmación explícita → aplicar solo lo aprobado → verificar lo guardado. Una confirmación cubre la tanda presentada; los cambios materiales requieren nueva revisión de lo afectado. No se rellenan ni guardan campos antes de confirmar.
 
-El MCP actual no incorpora edición de artículos existentes. Si hay navegador accesible con ARK en el mismo centro y permisos adecuados, la skill puede aplicar allí los cambios tras confirmarlos y contrastar el resultado con el MCP. Si no hay vía de edición, entrega la propuesta pendiente sin afirmar que está aplicada. No se crean compras ni entradas de stock para simular una edición de precios. No se incluyen datos reales ni credenciales en esta mejora.
+Desde 0.6.0, la edición de catálogo está disponible con permisos explícitos: `ARK_ENABLE_CATALOG_WRITES=true` y lista exacta `ARK_CATALOG_ALLOWED_TENANTS`. Sin estas herramientas, preparar una propuesta pendiente, sin afirmar escritura ni simularla mediante compras. Desde 0.7.0 se añade eliminación experimental, restringida a fichas ficticias nuevas y sin dependencias, con permiso adicional `ARK_ENABLE_ARTICLE_DELETE=true` y `ARK_ARTICLE_DELETE_ALLOWED_TENANTS`. Ambos permisos están desactivados por defecto. No eliminar artículos comerciales ni históricos. Revisar historial manualmente, confirmar centro y huella, y verificar la relectura. No almacenar credenciales en el repositorio.
 
 ## Skills de catálogo
 
