@@ -2,7 +2,7 @@ name: Local ARK catalogue checks
 on:
   pull_request:
   push:
-    branches: [feature/catalogo-040-sync]
+    branches: [feature/catalogo-051-sync]
 permissions:
   contents: read
 jobs:
@@ -22,3 +22,15 @@ jobs:
       - run: npm run test:smoke
         env:
           ARK_SMOKE_CATALOG_WRITES: 'true'
+      - run: npm run test:smoke
+        env:
+          ARK_SMOKE_CATALOG_WRITES: 'true'
+          ARK_SMOKE_ARTICLE_DELETE: 'true'
+      - run: npm run test:smoke
+        env:
+          ARK_SMOKE_CATALOG_WRITES: 'true'
+          ARK_SMOKE_ARTICLE_DELETE: 'true'
+          ARK_SMOKE_DELETE_WRONG_TENANT: 'true'
+      - run: npm run test:smoke
+        env:
+          ARK_SMOKE_ARTICLE_DELETE: 'true'
