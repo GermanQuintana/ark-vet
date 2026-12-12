@@ -148,7 +148,7 @@ const writeCtx = {
 };
 
 const server = new McpServer(
-  { name: "mcp-ark", version: "0.5.0" },
+  { name: "mcp-ark", version: "0.6.0" },
   {
     instructions:
       "ARK contiene datos reales de producción. Las consultas son de solo lectura. " +
