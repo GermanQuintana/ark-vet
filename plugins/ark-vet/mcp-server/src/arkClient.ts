@@ -38,6 +38,11 @@ export class ArkError extends Error {
   }
 }
 
+// Do not return upstream response bodies, which may contain private data.
+export function arkErrorMessage(err: ArkError): string {
+  return `ARK (${err.status}): operación no verificable. Revisar permisos, datos y estado antes de reintentar.`;
+}
+
 export class ArkClient {
   private accessToken: string | null = null;
   private refreshToken: string | null = null;
@@ -113,7 +118,7 @@ export class ArkClient {
   private async raw(
     method: string,
     path: string,
-    opts: { query?: Query; body?: unknown } = {},
+    opts: { query?: Query; body?: unknown; readOnly?: boolean } = {},
     retry = true,
   ): Promise<unknown> {
     await this.ensureAuth();
@@ -126,7 +131,7 @@ export class ArkClient {
       method,
       headers,
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-    });
+    }, method === 'GET' || (method === 'PUT' && opts.readOnly === true) ? 3 : 1);
 
     if (res.status === 401 && retry) {
       this.accessToken = null;
@@ -158,7 +163,7 @@ export class ArkClient {
   }
 
   putSearch(path: string, body: unknown, query?: Query): Promise<unknown> {
-    return this.raw("PUT", path, { body, query });
+    return this.raw("PUT", path, { body, query, readOnly: true });
   }
 
   post(path: string, body: unknown, query?: Query): Promise<unknown> {

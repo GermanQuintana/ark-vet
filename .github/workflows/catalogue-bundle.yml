@@ -1,0 +1,41 @@
+name: Rebuild local catalogue distribution
+on:
+  push:
+    branches: [feature/catalogo-040-sync]
+    paths:
+      - '.github/workflows/catalogue-bundle.yml'
+      - 'plugins/ark-vet/mcp-server/src/**'
+      - 'plugins/ark-vet/mcp-server/package*.json'
+permissions:
+  contents: write
+concurrency:
+  group: catalogue-bundle-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  bundle:
+    if: github.ref == 'refs/heads/feature/catalogo-040-sync'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build and verify with fictitious configuration
+        working-directory: plugins/ark-vet/mcp-server
+        run: |
+          npm ci
+          npm run build
+          npm run test:smoke
+          ARK_SMOKE_CATALOG_WRITES=true npm run test:smoke
+      - name: Commit only rebuilt distribution to candidate branch
+        run: |
+          git fetch origin feature/catalogo-040-sync
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git add -- plugins/ark-vet/mcp-server/dist
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild verified local MCP distribution 0.6.0"
+          git push origin HEAD:refs/heads/feature/catalogo-040-sync
