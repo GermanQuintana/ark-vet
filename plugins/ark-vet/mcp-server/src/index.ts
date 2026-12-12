@@ -6,6 +6,7 @@ import { parseEnv } from "node:util";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
+import { registerArticleDelete, deleteAllowed } from "./catalogoDelete.js";
 import { registerCatalogoTools } from "./catalogoTools.js";
 import { registerCatalogoWriteTools, CATALOGO_WRITE_TOOLS } from "./catalogoWrite.js";
 import { ArkClient, ArkError } from "./arkClient.js";
@@ -32,6 +33,8 @@ const arkEnvKeys = [
   "ARK_EMPLEADO_ID",
   "ARK_ENABLE_CATALOG_WRITES",
   "ARK_CATALOG_ALLOWED_TENANTS",
+  "ARK_ENABLE_ARTICLE_DELETE",
+  "ARK_ARTICLE_DELETE_ALLOWED_TENANTS",
 ] as const;
 type ArkEnvKey = (typeof arkEnvKeys)[number];
 type ArkEnv = Partial<Record<ArkEnvKey, string>>;
@@ -148,7 +151,7 @@ const writeCtx = {
 };
 
 const server = new McpServer(
-  { name: "mcp-ark", version: "0.6.0" },
+  { name: "mcp-ark", version: "0.7.0" },
   {
     instructions:
       "ARK contiene datos reales de producción. Las consultas son de solo lectura. " +
@@ -159,6 +162,7 @@ const server = new McpServer(
 );
 
 const WRITE_TOOLS = new Set([
+  'ark_eliminar_articulo',
   ...CATALOGO_WRITE_TOOLS.filter(name => name !== "ark_referencias_catalogo"),
   "ark_enviar_recordatorios_email",
   "ark_crear_pedido",
@@ -1755,6 +1759,7 @@ registerCatalogoTools(server, client);
 const allowedTenants = (process.env.ARK_CATALOG_ALLOWED_TENANTS ?? "").split(",").map(s => s.trim()).filter(Boolean);
 if (process.env.ARK_ENABLE_CATALOG_WRITES === "true" && allowedTenants.includes(requireEnv("ARK_TENANT"))) {
   registerCatalogoWriteTools(server, client, { tenant: requireEnv("ARK_TENANT"), username: requireEnv("ARK_USERNAME") });
+  if (deleteAllowed(requireEnv("ARK_TENANT"), true)) registerArticleDelete(server, client, { tenant: requireEnv("ARK_TENANT"), username: requireEnv("ARK_USERNAME") });
 }
 
 async function main() {
